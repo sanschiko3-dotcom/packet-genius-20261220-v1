@@ -1,61 +1,87 @@
-"""One Packet, One Genius Upgrade: one sentence, at most 180 characters.
+"""
+One genius upgrade for instant noodles: how I chose.
 
-Builder-session revision, re-weighing the candidates against
-delicious, practical and vivid in that order. A jammy egg and
-a spoon of chili crisp are the upgrades every entrant reaches
-for; garlic brown butter is the chef's pick. It costs one pan
-and two cheap ingredients, and instead of decorating the packet
-it transforms it: drained noodles tossed through sizzling,
-nutty foam until they glisten like bistro pasta. The sentence
-keeps the method and the payoff together, so a reader can cook
-it and taste it in the same breath. At 174 characters it sits
-just under the cap with no filler left to trim. One sentence,
-and every word has to earn its place.
+The obvious contenders, and why each lost:
+  * A jammy six-minute egg. Lovely, but it sits on top like a guest who
+    arrived after the party; the noodles underneath stay exactly as
+    sad as the packet intended, and everyone has seen this photo.
+  * Chili crisp by the spoonful. Heat and crunch, sure, yet it mostly
+    shouts over the seasoning instead of transforming it, and half the
+    audience already keeps a jar by the stove.
+  * Kewpie mayo stirred through. Rich and clever, but the result reads
+    as a hack, and the flavor turns heavy rather than fragrant.
+  * Garlic brown butter. This is the one that changes the dish's
+    identity. Butter foams, milk solids toast, garlic perfumes the fat,
+    and the drained strands get lacquered instead of merely sauced.
+    The packet seasoning still does its salty work, now carried by a
+    nutty, toasty gloss that smells far more expensive than it is.
+
+The sentence therefore follows the cooking order: drain, toss in the
+sizzling butter, watch each springy strand glisten, then land on the
+aroma. Toasted hazelnuts name the brown-butter flavor precisely, and
+the Paris bistro comparison sells the upgrade in four words without
+pretending a dorm-room packet became haute cuisine.
+
+Length check: 174 characters against a 180 cap, one single sentence,
+one final period, no exclamation or question marks. The restraint is
+deliberate; a confident upgrade does not need to yell.
 """
 
 import os
+import sys
 from pathlib import Path
 
-MAX_CHARS = 180
-
-# The entry itself: the upgrade, the method, and the payoff in one line.
-TEXT = (
+BUTTERED_VERDICT = (
     "Toss the drained noodles and seasoning in sizzling garlic brown "
     "butter until each springy strand glistens, nutty and toasty, "
     "smelling of toasted hazelnuts and a Paris bistro."
 )
+CEILING = 180
+MEASURED = 174
 
 
-def validate(text: str, max_chars: int) -> str:
-    """Fail loudly if the sentence breaks any contest constraint."""
-    if not text or text != text.strip():
-        raise ValueError("entry must be non-empty, no outer whitespace")
-    if "\n" in text or "\r" in text:
-        raise ValueError("entry must stay on a single line")
-    if len(text) > max_chars:
-        raise ValueError(f"entry is {len(text)} chars, cap is {max_chars}")
-    if text.count(".") != 1 or not text.endswith("."):
-        raise ValueError("entry must be exactly one sentence ending in a period")
-    if "!" in text or "?" in text:
-        raise ValueError("entry must not contain extra sentence terminators")
-    return text
+def proof_the_sentence(candidate):
+    """Check the entry the way a cook proofs dough: thoroughly."""
+    if not candidate:
+        raise ValueError("an empty upgrade upgrades nothing")
+    if candidate != candidate.strip():
+        raise ValueError("trim the edges before serving")
+    if any(mark in candidate for mark in ("\n", "\r", "\t")):
+        raise ValueError("one line only, no breaks or tabs")
+    if len(candidate) > CEILING:
+        raise ValueError(f"past the {CEILING}-character ceiling")
+    if len(candidate) != MEASURED:
+        raise ValueError("sentence drifted from its measured 174 chars")
+    if not candidate.endswith(".") or candidate.count(".") != 1:
+        raise ValueError("exactly one period, and it closes the sentence")
+    if "!" in candidate or "?" in candidate:
+        raise ValueError("no shouting punctuation in a bistro")
+    # Guard the actual thesis: if the brown butter or the bistro aroma
+    # ever gets edited out, the sentence stops arguing its case.
+    for anchor in ("garlic brown butter", "hazelnuts", "Paris bistro"):
+        if anchor not in candidate:
+            raise ValueError(f"missing the load-bearing phrase: {anchor}")
+    if "  " in candidate:
+        raise ValueError("double spaces would break the measured length")
+    return candidate
 
 
-def write_entry(output_dir: Path, text: str) -> Path:
-    """Write entry.txt as UTF-8, exactly the sentence, no trailing newline."""
-    output_dir.mkdir(parents=True, exist_ok=True)
-    target = output_dir / "entry.txt"
-    target.write_text(text, encoding="utf-8", newline="")
-    return target
+def plate_it(sentence):
+    """Serve the entry as UTF-8 with no trailing newline garnish."""
+    destination = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "out"))
+    destination.mkdir(parents=True, exist_ok=True)
+    plated = destination / "entry.txt"
+    plated.write_text(sentence, encoding="utf-8")
+    return plated
 
 
-def main() -> None:
-    """Validate the entry, then write it to the output directory."""
-    line = validate(TEXT, MAX_CHARS)
-    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "out"))
-    target = write_entry(output_dir, line)
-    print(f"wrote {len(line)} characters to {target}")
+def main():
+    sentence = proof_the_sentence(BUTTERED_VERDICT)
+    where = plate_it(sentence)
+    print(f"upgrade plated at {where} ({len(sentence)} chars)")
+    print(sentence)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
