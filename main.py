@@ -1,12 +1,16 @@
 """One Packet, One Genius Upgrade: one sentence, at most 180 characters.
 
-Revised after the competition opened, re-weighing the candidates
-against delicious, practical and vivid in that order. A jammy egg and
-a spoon of chili crisp are the upgrades every entrant reaches for;
-garlic brown butter is the chef's pick. It costs one pan and two cheap
-ingredients, and instead of decorating the packet it transforms it:
-drained noodles tossed through sizzling, nutty foam until they glisten
-like bistro pasta. One sentence, and every word has to earn its place.
+Builder-session revision, re-weighing the candidates against
+delicious, practical and vivid in that order. A jammy egg and
+a spoon of chili crisp are the upgrades every entrant reaches
+for; garlic brown butter is the chef's pick. It costs one pan
+and two cheap ingredients, and instead of decorating the packet
+it transforms it: drained noodles tossed through sizzling,
+nutty foam until they glisten like bistro pasta. The sentence
+keeps the method and the payoff together, so a reader can cook
+it and taste it in the same breath. At 174 characters it sits
+just under the cap with no filler left to trim. One sentence,
+and every word has to earn its place.
 """
 
 import os
@@ -31,7 +35,9 @@ def validate(text: str, max_chars: int) -> str:
     if len(text) > max_chars:
         raise ValueError(f"entry is {len(text)} chars, cap is {max_chars}")
     if text.count(".") != 1 or not text.endswith("."):
-        raise ValueError("entry must be exactly one sentence")
+        raise ValueError("entry must be exactly one sentence ending in a period")
+    if "!" in text or "?" in text:
+        raise ValueError("entry must not contain extra sentence terminators")
     return text
 
 
@@ -44,6 +50,7 @@ def write_entry(output_dir: Path, text: str) -> Path:
 
 
 def main() -> None:
+    """Validate the entry, then write it to the output directory."""
     line = validate(TEXT, MAX_CHARS)
     output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "out"))
     target = write_entry(output_dir, line)
